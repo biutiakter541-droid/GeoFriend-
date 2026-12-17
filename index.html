@@ -2,6 +2,41 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
+<link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+#geoMap {
+  width: 100%;
+  height: 320px;
+  border-radius: 16px;
+  border: 2px solid #D9AE58;
+  margin-top: 12px;
+  z-index: 1;
+}
+.map-controls {
+  display: flex;
+  gap: 9px;
+  margin-top: 12px;
+}
+.map-controls button {
+  flex: 1;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 12px;
+}
+#startGPS { background:#D9AE58; color:#10243A; }
+#stopGPS { background:#D9434D; color:white; }
+#mapStatus {
+  font-size: 12px;
+  color: #D1F2E3;
+  margin-top: 10px;
+}
+</style>
+</head>
+  
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10243A">
@@ -758,6 +793,33 @@ main{padding:19px 15px}
     GEOFREND • TRAVEL • EXPLORE • STAY SAFE<br>
     MADE WITH ♥ IN BANGLADESH<br>
     © 2026 GeoFriend
+  
+<div class="section-head">
+  <div class="section-title">🗺️ My Live Map</div>
+  <div class="section-note">GPS NAVIGATION</div>
+</div>
+
+<div class="location-card">
+  <div style="font-size:14px;font-weight:700">
+    📍 আপনার বর্তমান অবস্থান
+  </div>
+
+  <div id="geoMap"></div>
+
+  <div id="mapStatus">
+    ম্যাপ চালু করতে Start GPS চাপুন।
+  </div>
+
+  <div class="map-controls">
+    <button id="startGPS" onclick="startLiveGPS()">
+      ▶ START GPS
+    </button>
+
+    <button id="stopGPS" onclick="stopLiveGPS()">
+      ■ STOP GPS
+    </button>
+  </div>
+    </div>
   </div>
 
 </main>
@@ -894,8 +956,102 @@ function navMessage(button,name){
     alert(name+' বিভাগটি পরবর্তী ধাপে চালু করা হবে।');
   }
 }
+
+let geoMap = null;
+let geoMarker = null;
+let gpsWatchId = null;
+
+function initializeMap() {
+  if (geoMap) return;
+
+  geoMap = L.map('geoMap').setView(
+    [23.8103, 90.4125], 6
+  );
+
+  L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+      attribution: '&copy; OpenStreetMap contributors'
+    }
+  ).addTo(geoMap);
+}
+
+function startLiveGPS() {
+  if (!navigator.geolocation) {
+    document.getElementById('mapStatus').innerText =
+      'আপনার ব্রাউজারে GPS নেই।';
+    return;
+  }
+
+  initializeMap();
+
+  if (gpsWatchId !== null) {
+    return;
+  }
+
+  document.getElementById('mapStatus').innerText =
+    'আপনার অবস্থান খোঁজা হচ্ছে...';
+
+  gpsWatchId = navigator.geolocation.watchPosition(
+    position => {
+      currentLat = position.coords.latitude;
+      currentLon = position.coords.longitude;
+
+      const point = [currentLat, currentLon];
+
+      if (!geoMarker) {
+        geoMarker = L.marker(point).addTo(geoMap);
+        geoMarker.bindPopup('📍 আপনার বর্তমান অবস্থান');
+      } else {
+        geoMarker.setLatLng(point);
+      }
+
+      geoMap.setView(point, 16);
+
+      document.getElementById('locationValue').innerText =
+        currentLat.toFixed(5) + ', ' +
+        currentLon.toFixed(5);
+
+      document.getElementById('locationStatus').innerText =
+        'GPS অবস্থান পাওয়া গেছে';
+
+      document.getElementById('mapStatus').innerText =
+        'আপনার GPS অবস্থান আপডেট হচ্ছে।';
+    },
+
+    error => {
+      document.getElementById('mapStatus').innerText =
+        'লোকেশন পাওয়া যায়নি। অনুমতি ও GPS পরীক্ষা করুন।';
+
+      stopLiveGPS();
+    },
+
+    {
+      enableHighAccuracy: true,
+      maximumAge: 5000,
+      timeout: 20000
+    }
+  );
+}
+
+function stopLiveGPS() {
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+
+  document.getElementById('mapStatus').innerText =
+    'GPS আপডেট বন্ধ করা হয়েছে।';
+
+  document.getElementById('locationStatus').innerText =
+    'লোকেশন আপডেট বন্ধ';
+  }
 </script>
 
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</body>
+</html>
 </body>
   </html>
   
