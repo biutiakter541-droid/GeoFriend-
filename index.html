@@ -957,7 +957,13 @@ let geoMarker = null;
 let gpsWatchId = null;
 
 function initializeMap() {
-  if (geoMap) return;
+  if (geoMap) return true;
+
+  if (typeof L === 'undefined') {
+    document.getElementById('mapStatus').innerText =
+      'ম্যাপ লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';
+    return false;
+  }
 
   geoMap = L.map('geoMap').setView(
     [23.8103, 90.4125], 6
@@ -969,16 +975,18 @@ function initializeMap() {
       attribution: '&copy; OpenStreetMap contributors'
     }
   ).addTo(geoMap);
+
+  return true;
 }
 
 function startLiveGPS() {
   if (!navigator.geolocation) {
     document.getElementById('mapStatus').innerText =
-      'আপনার ব্রাউজারে GPS নেই।';
+      'আপনার ব্রাউজারে GPS সুবিধা নেই।';
     return;
   }
 
-  initializeMap();
+  if (!initializeMap()) return;
 
   if (gpsWatchId !== null) {
     return;
@@ -1004,8 +1012,7 @@ function startLiveGPS() {
       geoMap.setView(point, 16);
 
       document.getElementById('locationValue').innerText =
-        currentLat.toFixed(5) + ', ' +
-        currentLon.toFixed(5);
+        currentLat.toFixed(5) + ', ' + currentLon.toFixed(5);
 
       document.getElementById('locationStatus').innerText =
         'GPS অবস্থান পাওয়া গেছে';
@@ -1016,9 +1023,8 @@ function startLiveGPS() {
 
     error => {
       document.getElementById('mapStatus').innerText =
-        'লোকেশন পাওয়া যায়নি। অনুমতি ও GPS পরীক্ষা করুন।';
-
-      stopLiveGPS();
+        'লোকেশন পাওয়া যায়নি। ফোনের Location ও ব্রাউজারের অনুমতি পরীক্ষা করুন।';
+      stopLiveGPS(false);
     },
 
     {
@@ -1029,23 +1035,22 @@ function startLiveGPS() {
   );
 }
 
-function stopLiveGPS() {
+function stopLiveGPS(showMessage = true) {
   if (gpsWatchId !== null) {
     navigator.geolocation.clearWatch(gpsWatchId);
     gpsWatchId = null;
   }
 
-  document.getElementById('mapStatus').innerText =
-    'GPS আপডেট বন্ধ করা হয়েছে।';
-
-  document.getElementById('locationStatus').innerText =
-    'লোকেশন আপডেট বন্ধ';
+  if (showMessage) {
+    document.getElementById('mapStatus').innerText =
+      'GPS আপডেট বন্ধ করা হয়েছে।';
+    document.getElementById('locationStatus').innerText =
+      'লোকেশন আপডেট বন্ধ';
   }
+}
 </script>
 
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-</body>
-</html>
 </body>
 </html>
