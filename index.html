@@ -548,6 +548,26 @@ main{padding:19px 15px}
   .feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .hero{padding:30px 28px}
 }
+
+/* GeoFriend Tour Guide */
+#gfTourGuide{display:none;margin:22px 0;color:#fff}
+#gfTourGuide .tg-head{background:linear-gradient(135deg,#10243A,#087B55);border:1px solid #D9AE58;border-radius:18px;padding:18px}
+#gfTourGuide .tg-head h2{margin:0 0 7px;color:#F1D79C;font-size:20px}
+#gfTourGuide .tg-panel{background:#172F49;border:1px solid #294158;border-radius:16px;padding:14px;margin-top:12px}
+#gfTourGuide label{display:block;font-size:12px;color:#F1D79C;margin:10px 0 6px}
+#gfTourGuide input,#gfTourGuide select{width:100%;padding:12px;border:1px solid #496176;border-radius:10px;background:#10243A;color:#fff;font:inherit}
+#gfTourGuide .tg-filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#gfTourGuide .tg-btn{display:inline-block;border:0;border-radius:10px;padding:11px 13px;font-weight:700;font-size:12px;text-decoration:none;background:#D9AE58;color:#10243A;margin:5px 4px 0 0}
+#gfTourGuide .tg-btn.green{background:#087B55;color:#fff}
+#gfTourGuide .tg-list{display:grid;grid-template-columns:1fr;gap:11px;margin-top:12px}
+#gfTourGuide .tg-place{background:linear-gradient(145deg,#1B334A,#142A40);border:1px solid #2B455D;border-radius:15px;padding:14px}
+#gfTourGuide .tg-place h3{margin:0 0 5px;font-size:16px;color:#F1D79C}
+#gfTourGuide .tg-meta{font-size:11px;color:#9fc6b5}
+#gfTourGuide .tg-place p{font-size:12px;line-height:1.7;color:#d2dce4}
+#gfTourGuide .tg-tip{font-size:11px;line-height:1.6;color:#F4DFAE;background:#3c3526;border-radius:9px;padding:9px}
+#gfTourGuide .tg-small{font-size:10px;color:#9fb0be;line-height:1.6}
+#gfTourGuide .tg-empty{display:none;text-align:center;color:#b8c8d5;padding:20px}
+@media(min-width:600px){#gfTourGuide .tg-list{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 
@@ -691,7 +711,7 @@ main{padding:19px 15px}
       <p>শুনে শুনে ভাষা শিখুন</p>
     </div>
 
-    <div class="feature" data-category="travel">
+    <div class="feature" data-category="travel" role="button" tabindex="0" onclick="openTourGuide()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTourGuide();}">
       <div class="feature-icon f-green">🏞️</div>
       <h3>ট্যুর গাইড</h3>
       <p>দর্শনীয় স্থান ও ভ্রমণ তথ্য</p>
@@ -818,9 +838,32 @@ main{padding:19px 15px}
     </button>
   </div>
     </div>
+
+<section id="gfTourGuide" aria-label="বাংলাদেশের ট্যুর গাইড">
+ <div class="tg-head">
+  <div style="font-size:10px;color:#F1D79C;letter-spacing:1px">GEOFREND • DISCOVER BANGLADESH</div>
+  <h2>🧭 বাংলাদেশের ট্যুর গাইড</h2>
+  <p>গন্তব্য খুঁজুন, জায়গার পরিচিতি জানুন এবং ম্যাপে যাওয়ার পথ খুলুন।</p>
+  <button class="tg-btn" type="button" onclick="closeTourGuide()">✕ বন্ধ করুন</button>
+ </div>
+ <div class="tg-panel">
+  <label for="tgSearch">🔎 জায়গা বা জেলার নাম লিখুন</label>
+  <input id="tgSearch" type="search" placeholder="যেমন: কক্সবাজার, সিলেট, পাহাড়...">
+  <div class="tg-filters">
+   <div><label for="tgDivision">বিভাগ</label><select id="tgDivision"><option value="all">সব বিভাগ</option><option>চট্টগ্রাম</option><option>সিলেট</option><option>খুলনা</option><option>বরিশাল</option><option>রাজশাহী</option><option>রংপুর</option><option>ময়মনসিংহ</option><option>ঢাকা</option></select></div>
+   <div><label for="tgType">ভ্রমণের ধরন</label><select id="tgType"><option value="all">সব ধরনের</option><option>সমুদ্র</option><option>পাহাড়</option><option>প্রকৃতি</option><option>ঐতিহ্য</option><option>বন</option><option>হ্রদ</option></select></div>
+  </div>
+  <button class="tg-btn green" type="button" onclick="tgUseMyLocation()">📍 আমার অবস্থান ব্যবহার</button>
+  <button class="tg-btn" type="button" onclick="tgResetFilters()">ফিল্টার মুছুন</button>
+  <div class="tg-small" id="tgLocationStatus" aria-live="polite">রুট দেখার জন্য চাইলে GPS অনুমতি দিন।</div>
+ </div>
+ <div class="tg-panel"><strong id="tgCount">গন্তব্যসমূহ</strong><div class="tg-list" id="tgDestinationList"></div><div class="tg-empty" id="tgEmpty">কোনো গন্তব্য পাওয়া যায়নি। অন্য নাম দিয়ে খুঁজুন।</div></div>
+ <p class="tg-small">ভ্রমণের আগে স্থানীয় প্রশাসন, পর্যটন কর্তৃপক্ষ ও পরিবহন সংস্থার কাছ থেকে প্রবেশের অনুমতি, সময়সূচি, আবহাওয়া ও নিরাপত্তার সর্বশেষ তথ্য যাচাই করুন। এখানে লাইভ টিকিটের মূল্য বা খোলার সময় নিশ্চিত করে দেখানো হয় না।</p>
+</section>
+
 </main>
 <nav class="bottom-nav">
-  <button class="nav-item active" onclick="navMessage(this,'হোম')">
+    <button class="nav-item active" onclick="navMessage(this,'হোম')">
     <span>⌂</span>হোম
   </button>
   <button class="nav-item" onclick="navMessage(this,'এক্সপ্লোর')">
@@ -958,7 +1001,6 @@ let gpsWatchId = null;
 
 function initializeMap() {
   if (geoMap) return true;
-
   if (typeof L === 'undefined') {
     document.getElementById('mapStatus').innerText =
       'ম্যাপ লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';
@@ -975,14 +1017,13 @@ function initializeMap() {
       attribution: '&copy; OpenStreetMap contributors'
     }
   ).addTo(geoMap);
-
   return true;
 }
 
 function startLiveGPS() {
   if (!navigator.geolocation) {
     document.getElementById('mapStatus').innerText =
-      'আপনার ব্রাউজারে GPS সুবিধা নেই।';
+      'আপনার ব্রাউজারে GPS নেই।';
     return;
   }
 
@@ -1012,7 +1053,8 @@ function startLiveGPS() {
       geoMap.setView(point, 16);
 
       document.getElementById('locationValue').innerText =
-        currentLat.toFixed(5) + ', ' + currentLon.toFixed(5);
+        currentLat.toFixed(5) + ', ' +
+        currentLon.toFixed(5);
 
       document.getElementById('locationStatus').innerText =
         'GPS অবস্থান পাওয়া গেছে';
@@ -1023,7 +1065,8 @@ function startLiveGPS() {
 
     error => {
       document.getElementById('mapStatus').innerText =
-        'লোকেশন পাওয়া যায়নি। ফোনের Location ও ব্রাউজারের অনুমতি পরীক্ষা করুন।';
+        'লোকেশন পাওয়া যায়নি। অনুমতি ও GPS পরীক্ষা করুন।';
+
       stopLiveGPS(false);
     },
 
@@ -1047,10 +1090,41 @@ function stopLiveGPS(showMessage = true) {
     document.getElementById('locationStatus').innerText =
       'লোকেশন আপডেট বন্ধ';
   }
-}
+  }
 </script>
 
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+(function(){
+ const places=[
+ {n:"কক্সবাজার সমুদ্রসৈকত",d:"কক্সবাজার",v:"চট্টগ্রাম",t:"সমুদ্র",x:"দীর্ঘ বালুকাময় সমুদ্রসৈকত ও সূর্যাস্তের জন্য জনপ্রিয়।",s:"সমুদ্রে নামার আগে লাইফগার্ড ও লাল পতাকার নির্দেশ মানুন।"},
+ {n:"হিমছড়ি",d:"কক্সবাজার",v:"চট্টগ্রাম",t:"পাহাড়",x:"পাহাড়, সবুজ প্রকৃতি ও সমুদ্রের দৃশ্যের জন্য পরিচিত।",s:"সিঁড়ি ও পাহাড়ি পথে সাবধানে চলুন।"},
+ {n:"ইনানী সমুদ্রসৈকত",d:"কক্সবাজার",v:"চট্টগ্রাম",t:"সমুদ্র",x:"পাথুরে প্রবালখণ্ড ও উপকূলীয় দৃশ্যের জন্য পরিচিত।",s:"পাথরে হাঁটার সময় জুতা ব্যবহার করুন; জোয়ার খেয়াল রাখুন।"},
+ {n:"সেন্ট মার্টিন দ্বীপ",d:"কক্সবাজার",v:"চট্টগ্রাম",t:"সমুদ্র",x:"প্রবালসমৃদ্ধ দ্বীপ ও সামুদ্রিক পরিবেশের জন্য পরিচিত।",s:"যাতায়াত ও পর্যটক প্রবেশ সরকারি বিধিনিষেধের ওপর নির্ভরশীল; আগে যাচাই করুন।"},
+ {n:"সাজেক ভ্যালি",d:"রাঙ্গামাটি",v:"চট্টগ্রাম",t:"পাহাড়",x:"পাহাড়ি উপত্যকা, মেঘ ও প্রাকৃতিক দৃশ্যের জন্য পরিচিত।",s:"যাত্রার আগে রাস্তা ও স্থানীয় প্রশাসনের নিরাপত্তা নির্দেশনা জেনে নিন।"},
+ {n:"কাপ্তাই হ্রদ",d:"রাঙ্গামাটি",v:"চট্টগ্রাম",t:"হ্রদ",x:"পাহাড়ঘেরা হ্রদ; নৌভ্রমণ ও প্রকৃতির দৃশ্যের জন্য পরিচিত।",s:"অনুমোদিত নৌযান ব্যবহার করুন এবং লাইফজ্যাকেট পরুন।"},
+ {n:"জাফলং",d:"সিলেট",v:"সিলেট",t:"প্রকৃতি",x:"পাহাড়, নদী ও পাথরঘেরা প্রাকৃতিক দৃশ্যের জন্য পরিচিত।",s:"নদীর স্রোত, পাথর ও সীমান্ত এলাকার বিধিনিষেধ মানুন।"},
+ {n:"রাতারগুল জলাবন",d:"সিলেট",v:"সিলেট",t:"বন",x:"মিঠাপানির জলাবন; বর্ষায় নৌকায় বনের পরিবেশ দেখা যায়।",s:"বন বিভাগের নিয়ম মেনে অনুমোদিত নৌকা ব্যবহার করুন।"},
+ {n:"শ্রীমঙ্গল ও লাউয়াছড়া",d:"মৌলভীবাজার",v:"সিলেট",t:"বন",x:"চা-বাগান, বন ও জীববৈচিত্র্যের জন্য পরিচিত।",s:"বনের নির্ধারিত পথ ব্যবহার করুন; বন্যপ্রাণীকে বিরক্ত করবেন না।"},
+ {n:"সুন্দরবন",d:"খুলনা/বাগেরহাট/সাতক্ষীরা",v:"খুলনা",t:"বন",x:"বৃহৎ ম্যানগ্রোভ বনাঞ্চল; বন্যপ্রাণী ও নদীখালের জন্য বিখ্যাত।",s:"বন বিভাগ অনুমোদিত ট্যুর, নৌযান ও গাইড ছাড়া প্রবেশ করবেন না।"},
+ {n:"কুয়াকাটা সমুদ্রসৈকত",d:"পটুয়াখালী",v:"বরিশাল",t:"সমুদ্র",x:"সূর্যোদয় ও সূর্যাস্ত দেখার জন্য পরিচিত উপকূলীয় গন্তব্য।",s:"সমুদ্রের আবহাওয়া ও জোয়ার-ভাটা খেয়াল রাখুন।"},
+ {n:"মহাস্থানগড়",d:"বগুড়া",v:"রাজশাহী",t:"ঐতিহ্য",x:"প্রাচীন প্রত্নতাত্ত্বিক নিদর্শন ও ঐতিহাসিক স্থাপনার জন্য পরিচিত।",s:"সংরক্ষিত প্রত্নস্থানে নির্দেশনা মেনে চলুন।"},
+ {n:"পাহাড়পুর বৌদ্ধবিহার",d:"নওগাঁ",v:"রাজশাহী",t:"ঐতিহ্য",x:"প্রাচীন বৌদ্ধবিহারের প্রত্নতাত্ত্বিক ধ্বংসাবশেষ।",s:"প্রত্নতাত্ত্বিক স্থাপনা ও জাদুঘরের নিয়ম মেনে চলুন।"},
+ {n:"তাজহাট জমিদারবাড়ি",d:"রংপুর",v:"রংপুর",t:"ঐতিহ্য",x:"ঐতিহাসিক প্রাসাদ ও স্থাপত্যের জন্য পরিচিত।",s:"প্রবেশের সময় ও জাদুঘরের নিয়ম আগে যাচাই করুন।"},
+ {n:"বিরিশিরি ও বিজয়পুর",d:"নেত্রকোনা",v:"ময়মনসিংহ",t:"প্রকৃতি",x:"নদী, পাহাড়ি টিলা ও প্রাকৃতিক ভূদৃশ্যের জন্য পরিচিত।",s:"দুর্গম পথে স্থানীয় পরামর্শ নিন এবং স্থানীয় সংস্কৃতির প্রতি সম্মান দেখান."}
+ ];
+ let coords=null; const $=id=>document.getElementById(id); const norm=s=>(s||"").toLocaleLowerCase("bn");
+ window.openTourGuide=function(){const e=$("gfTourGuide");if(!e){alert("ট্যুর গাইড অংশ পাওয়া যায়নি।");return;}e.style.display="block";e.scrollIntoView({behavior:"smooth",block:"start"});render();};
+ window.closeTourGuide=function(){$("gfTourGuide").style.display="none";};
+ window.tgUseMyLocation=function(){const status=$("tgLocationStatus");if(!navigator.geolocation){status.textContent="এই ব্রাউজারে GPS সুবিধা নেই।";return;}status.textContent="অবস্থান নেওয়া হচ্ছে...";navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lon:p.coords.longitude};status.textContent="অবস্থান পাওয়া গেছে। এখন যাওয়ার পথ চাপুন।";},e=>{status.textContent=e.code===1?"লোকেশন অনুমতি দেওয়া হয়নি। ব্রাউজারের অনুমতি চালু করুন।":"অবস্থান পাওয়া যায়নি। GPS ও ইন্টারনেট পরীক্ষা করুন।";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});};
+ window.tgResetFilters=function(){$("tgSearch").value="";$("tgDivision").value="all";$("tgType").value="all";render();};
+ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ function render(){const q=norm($("tgSearch").value.trim()),v=$("tgDivision").value,t=$("tgType").value;const found=places.filter(p=>(!q||norm([p.n,p.d,p.v,p.t,p.x].join(" ")).includes(q))&&(v==="all"||p.v===v)&&(t==="all"||p.t===t));$("tgCount").textContent=found.length+"টি গন্তব্য পাওয়া গেছে";$("tgEmpty").style.display=found.length?"none":"block";$("tgDestinationList").innerHTML=found.map(p=>{const dest=encodeURIComponent(p.n+" Bangladesh"),map="https://www.google.com/maps/search/?api=1&query="+dest,route=coords?"https://www.google.com/maps/dir/?api=1&origin="+coords.lat+","+coords.lon+"&destination="+dest:"https://www.google.com/maps/dir/?api=1&destination="+dest;return `<article class="tg-place"><h3>${esc(p.n)}</h3><div class="tg-meta">📍 ${esc(p.d)} • ${esc(p.v)} বিভাগ • ${esc(p.t)}</div><p>${esc(p.x)}</p><div class="tg-tip">🛡️ ভ্রমণ পরামর্শ: ${esc(p.s)}</div><a class="tg-btn green" href="${map}" target="_blank" rel="noopener">ম্যাপে দেখুন ↗</a><a class="tg-btn" href="${route}" target="_blank" rel="noopener">যাওয়ার পথ ↗</a></article>`;}).join("");}
+ ["tgSearch","tgDivision","tgType"].forEach(id=>$(id).addEventListener(id==="tgSearch"?"input":"change",render));render();
+})();
+</script>
+
 </body>
 </html>
