@@ -1,0 +1,1180 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+#geoMap {
+  width: 100%;
+  height: 320px;
+  border-radius: 16px;
+  border: 2px solid #D9AE58;
+  margin-top: 12px;
+  z-index: 0;
+  position: relative;
+  background: #203D58;
+}
+.map-controls {
+  display: flex;
+  gap: 9px;
+  margin-top: 12px;
+}
+.map-controls button {
+  flex: 1;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 12px;
+}
+#startGPS { background:#D9AE58; color:#10243A; }
+#stopGPS { background:#D9434D; color:white; }
+#mapStatus {
+  font-size: 12px;
+  color: #D1F2E3;
+  margin-top: 10px;
+}
+</style>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10243A">
+<meta name="description" content="GeoFriend — বাংলাদেশের ভ্রমণ, নিরাপত্তা, GPS ও ট্যুর গাইড।">
+<title>GeoFriend | Premium Travel & Safety</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --navy:#10243A;
+  --navy2:#172F49;
+  --navy3:#203D58;
+  --emerald:#087B55;
+  --green:#0D9B6B;
+  --gold:#D9AE58;
+  --gold-light:#F1D79C;
+  --white:#FFFFFF;
+  --bg:#0C1D30;
+  --muted:#A8B8C8;
+  --border:#294158;
+  --red:#E94F5B;
+  --blue:#397FC5;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:white;
+  font-family:'Hind Siliguri',sans-serif;
+  padding-bottom:100px;
+}
+
+button,input{font:inherit}
+button{cursor:pointer}
+
+.app{
+  max-width:760px;
+  min-height:100vh;
+  margin:auto;
+  background:var(--bg);
+  overflow:hidden;
+}
+
+/* HEADER */
+
+.hero{
+  padding:22px 19px 25px;
+  background:
+    radial-gradient(circle at 90% 10%,#D9AE5825,transparent 30%),
+    linear-gradient(145deg,#10243A,#173C4E 65%,#087B55);
+  border-radius:0 0 28px 28px;
+  position:relative;
+  overflow:hidden;
+}
+
+.hero:after{
+  content:"";
+  position:absolute;
+  width:220px;
+  height:220px;
+  right:-120px;
+  bottom:-140px;
+  border:1px solid #ffffff20;
+  border-radius:50%;
+  box-shadow:0 0 0 25px #ffffff09,
+             0 0 0 50px #ffffff06;
+}
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:relative;
+  z-index:1;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+
+.logo{
+  width:45px;
+  height:45px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:#D9AE58;
+  color:#10243A;
+  font-size:24px;
+  box-shadow:0 5px 18px #0003;
+}
+
+.brand-name{
+  font-family:'Manrope',sans-serif;
+  font-size:20px;
+  font-weight:800;
+  letter-spacing:-.5px;
+}
+
+.brand-small{
+  font-size:9px;
+  letter-spacing:1px;
+  color:#D9CBAF;
+}
+
+.profile{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#29465D;
+  border:1px solid #D9AE5860;
+  display:grid;
+  place-items:center;
+  font-size:19px;
+}
+
+.hero-copy{
+  position:relative;
+  z-index:1;
+  margin-top:27px;
+}
+
+.eyebrow{
+  color:var(--gold-light);
+  font-family:'Manrope',sans-serif;
+  font-size:10px;
+  letter-spacing:1.4px;
+}
+
+.hero h1{
+  font-size:27px;
+  line-height:1.4;
+  margin:8px 0;
+  font-weight:700;
+}
+
+.hero p{
+  font-size:12px;
+  line-height:1.8;
+  color:#D0DCE5;
+  margin:0;
+}
+
+.search-wrap{
+  position:relative;
+  z-index:2;
+  margin-top:21px;
+}
+
+.search-icon{
+  position:absolute;
+  left:15px;
+  top:11px;
+  font-size:19px;
+  color:var(--gold);
+}
+
+.search{
+  width:100%;
+  padding:14px 15px 14px 43px;
+  background:#203A52;
+  color:white;
+  border:1px solid #3B566B;
+  border-radius:13px;
+  outline:none;
+  font-size:13px;
+}
+
+.search::placeholder{color:#AABBC9}
+
+/* MAIN */
+
+main{padding:19px 15px}
+
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:23px 2px 13px;
+}
+
+.section-title{
+  font-size:17px;
+  font-weight:700;
+}
+
+.section-note{
+  color:var(--gold);
+  font-size:10px;
+}
+
+/* QUICK ACTIONS */
+
+.quick-actions{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.quick{
+  border:0;
+  border-radius:15px;
+  padding:15px 5px;
+  min-height:91px;
+  color:white;
+  box-shadow:0 6px 16px #0002;
+}
+
+.quick .icon{
+  display:block;
+  font-size:23px;
+  margin-bottom:6px;
+}
+
+.quick strong{
+  font-size:12px;
+}
+
+.q-sos{background:#D9434D}
+.q-call{background:#D88A32}
+.q-share{background:#347BC1}
+
+/* LOCATION */
+
+.location-card{
+  background:linear-gradient(120deg,#087B55,#0C9B6C);
+  border:1px solid #39B98B50;
+  border-radius:19px;
+  padding:18px;
+  box-shadow:0 9px 25px #0003;
+}
+
+.location-label{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:#D1F2E3;
+  font-size:11px;
+}
+
+.location-value{
+  font-family:'Manrope',sans-serif;
+  font-size:29px;
+  font-weight:800;
+  margin:12px 0 2px;
+  overflow-wrap:anywhere;
+}
+
+.location-status{
+  font-size:11px;
+  color:#D5F1E3;
+}
+
+.location-bottom{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:18px;
+  gap:8px;
+}
+
+.location-bottom span{
+  font-size:10px;
+  color:#D5F1E3;
+}
+
+.location-btn{
+  background:var(--gold);
+  border:0;
+  color:#182B3C;
+  font-weight:700;
+  border-radius:10px;
+  padding:9px 13px;
+  font-size:11px;
+}
+
+/* STATS */
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-top:12px;
+}
+
+.stat{
+  background:var(--navy2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:13px;
+}
+
+.stat-label{
+  font-size:10px;
+  color:var(--muted);
+}
+
+.stat-value{
+  font-family:'Manrope',sans-serif;
+  font-size:15px;
+  font-weight:700;
+  margin-top:5px;
+  color:var(--gold-light);
+}
+
+/* SAFETY BANNER */
+
+.safety{
+  margin-top:14px;
+  background:linear-gradient(110deg,#253D57,#1A344A);
+  border:1px solid #42566C;
+  border-radius:16px;
+  padding:15px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.safety strong{
+  font-size:14px;
+}
+
+.safety p{
+  margin:4px 0 0;
+  color:#B4C3D0;
+  font-size:10px;
+}
+
+.safety-button{
+  flex-shrink:0;
+  background:#D9AE58;
+  color:#182B3C;
+  border:0;
+  border-radius:11px;
+  padding:10px 12px;
+  font-size:11px;
+  font-weight:700;
+}
+
+/* FEATURE CATEGORIES */
+
+.category{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:2px 0 12px;
+  scrollbar-width:none;
+}
+
+.category::-webkit-scrollbar{display:none}
+
+.category button{
+  flex-shrink:0;
+  background:var(--navy2);
+  border:1px solid var(--border);
+  color:#B9C8D5;
+  border-radius:20px;
+  padding:8px 14px;
+  font-size:11px;
+}
+
+.category button.active{
+  background:var(--emerald);
+  border-color:var(--green);
+  color:white;
+}
+
+/* FEATURES */
+
+.feature-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
+
+.feature{
+  background:linear-gradient(145deg,#1B334A,#142A40);
+  border:1px solid #2B455D;
+  border-radius:17px;
+  padding:14px 12px;
+  min-height:130px;
+  transition:.2s;
+  cursor:pointer;
+}
+
+.feature:active{transform:scale(.97)}
+
+.feature-icon{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  font-size:22px;
+  margin-bottom:11px;
+}
+
+.f-green{background:#087B5535}
+.f-gold{background:#D9AE5825}
+.f-blue{background:#397FC535}
+.f-red{background:#E94F5B25}
+.f-purple{background:#8665B735}
+
+.feature h3{
+  font-size:12px;
+  font-weight:700;
+  margin:0 0 5px;
+  color:white;
+}
+
+.feature p{
+  font-size:10px;
+  line-height:1.6;
+  color:#A9BBC9;
+  margin:0;
+}
+
+.empty{
+  display:none;
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+/* PROMO */
+
+.promo{
+  margin-top:22px;
+  padding:19px;
+  border-radius:18px;
+  background:linear-gradient(120deg,#087B55,#145A49);
+  border:1px solid #37A17D70;
+  position:relative;
+  overflow:hidden;
+}
+
+.promo-label{
+  font-family:'Manrope',sans-serif;
+  color:#F1D79C;
+  font-size:9px;
+  letter-spacing:1.3px;
+}
+
+.promo h3{
+  font-size:17px;
+  margin:7px 0;
+}
+
+.promo p{
+  font-size:11px;
+  color:#D1E8DE;
+  margin:0;
+  line-height:1.7;
+}
+
+/* FOOTER */
+
+.footer{
+  text-align:center;
+  padding:23px 10px 10px;
+  color:#8295A8;
+  font-size:10px;
+  line-height:1.8;
+}
+
+/* BOTTOM NAV */
+
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:760px;
+  background:#132A40F5;
+  border-top:1px solid #344A60;
+  display:flex;
+  justify-content:space-around;
+  padding:11px 4px calc(11px + env(safe-area-inset-bottom));
+  z-index:10;
+  backdrop-filter:blur(14px);
+}
+
+.nav-item{
+  border:0;
+  background:none;
+  color:#92A4B5;
+  font-size:10px;
+  min-width:55px;
+}
+
+.nav-item span{
+  display:block;
+  font-size:21px;
+  margin-bottom:3px;
+}
+
+.nav-item.active{
+  color:var(--gold);
+  font-weight:700;
+}
+
+@media(min-width:600px){
+  main{padding:25px}
+  .feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero{padding:30px 28px}
+}
+
+/* GeoFriend Tour Guide */
+#gfTourGuide{display:none;margin:22px 0;color:#fff}
+#gfTourGuide .tg-head{background:linear-gradient(135deg,#10243A,#087B55);border:1px solid #D9AE58;border-radius:18px;padding:18px}
+#gfTourGuide .tg-head h2{margin:0 0 7px;color:#F1D79C;font-size:20px}
+#gfTourGuide .tg-panel{background:#172F49;border:1px solid #294158;border-radius:16px;padding:14px;margin-top:12px}
+#gfTourGuide label{display:block;font-size:12px;color:#F1D79C;margin:10px 0 6px}
+#gfTourGuide input,#gfTourGuide select{width:100%;padding:12px;border:1px solid #496176;border-radius:10px;background:#10243A;color:#fff;font:inherit}
+#gfTourGuide .tg-filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#gfTourGuide .tg-btn{display:inline-block;border:0;border-radius:10px;padding:11px 13px;font-weight:700;font-size:12px;text-decoration:none;background:#D9AE58;color:#10243A;margin:5px 4px 0 0}
+#gfTourGuide .tg-btn.green{background:#087B55;color:#fff}
+#gfTourGuide .tg-list{display:grid;grid-template-columns:1fr;gap:11px;margin-top:12px}
+#gfTourGuide .tg-place{background:linear-gradient(145deg,#1B334A,#142A40);border:1px solid #2B455D;border-radius:15px;padding:14px}
+#gfTourGuide .tg-place h3{margin:0 0 5px;font-size:16px;color:#F1D79C}
+#gfTourGuide .tg-meta{font-size:11px;color:#9fc6b5}
+#gfTourGuide .tg-place p{font-size:12px;line-height:1.7;color:#d2dce4}
+#gfTourGuide .tg-tip{font-size:11px;line-height:1.6;color:#F4DFAE;background:#3c3526;border-radius:9px;padding:9px}
+#gfTourGuide .tg-small{font-size:10px;color:#9fb0be;line-height:1.6}
+#gfTourGuide .tg-empty{display:none;text-align:center;color:#b8c8d5;padding:20px}
+@media(min-width:600px){#gfTourGuide .tg-list{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="hero">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">🌍</div>
+      <div>
+        <div class="brand-name">GeoFriend</div>
+        <div class="brand-small">TRAVEL • EXPLORE • STAY SAFE</div>
+      </div>
+    </div>
+    <div class="profile">👤</div>
+  </div>
+
+  <div class="hero-copy">
+    <div class="eyebrow">YOUR PREMIUM TRAVEL COMPANION</div>
+    <h1>Explore More.<br>Travel Safely.</h1>
+    <p>বাংলাদেশকে আবিষ্কার করুন নতুনভাবে।<br>
+    আপনার নিরাপদ ভ্রমণসঙ্গী GeoFriend।</p>
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input class="search" id="search"
+      placeholder="Search your travel services..."
+      oninput="filterFeatures()">
+  </div>
+</header>
+
+<main>
+
+  <div class="section-head">
+    <div class="section-title">⚡ Quick Actions</div>
+    <div class="section-note">SMART CONTROL</div>
+  </div>
+
+  <div class="quick-actions">
+    <button class="quick q-sos" onclick="showSOS()">
+      <span class="icon">🆘</span>
+      <strong>EMERGENCY SOS</strong>
+    </button>
+    <button class="quick q-call" onclick="showCall()">
+      <span class="icon">📞</span>
+      <strong>CALL HELP</strong>
+    </button>
+    <button class="quick q-share" onclick="shareLocation()">
+      <span class="icon">📍</span>
+      <strong>SHARE LOCATION</strong>
+    </button>
+  </div>
+
+  <div class="section-head">
+    <div class="section-title">📍 Live Location</div>
+    <div class="section-note">GPS DASHBOARD</div>
+  </div>
+
+  <div class="location-card">
+    <div class="location-label">
+      <span>● CURRENT LOCATION</span>
+      <span>GEOFREND GPS</span>
+    </div>
+    <div class="location-value" id="locationValue">--.--</div>
+    <div class="location-status" id="locationStatus">
+      লোকেশন নেওয়া হয়নি
+    </div>
+    <div class="location-bottom">
+      <span>GPS অবস্থান</span>
+      <button class="location-btn" onclick="getLocation()">
+        📍 GET LOCATION
+      </button>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="section-title">🛡️ Safety Center</div>
+    <div class="section-note">TRAVEL SAFETY</div>
+  </div>
+
+  <div class="safety">
+    <div>
+      <strong>আপনার নিরাপত্তাই প্রথম</strong>
+      <p>ভ্রমণের আগে জরুরি তথ্য জেনে নিন।</p>
+    </div>
+    <button class="safety-button" onclick="showSafety()">
+      DETAILS →
+    </button>
+  </div>
+
+  <div class="section-head">
+    <div class="section-title">✨ Explore Services</div>
+    <div class="section-note">20 FEATURES</div>
+  </div>
+
+  <div class="category">
+    <button class="active" onclick="filterCategory('all',this)">সব ফিচার</button>
+    <button onclick="filterCategory('travel',this)">ভ্রমণ</button>
+    <button onclick="filterCategory('safety',this)">নিরাপত্তা</button>
+    <button onclick="filterCategory('service',this)">সেবা</button>
+    <button onclick="filterCategory('language',this)">ভাষা</button>
+  </div>
+
+  <div class="feature-grid" id="featureGrid">
+
+    <div class="feature" data-category="travel">
+      <div class="feature-icon f-green">🧭</div>
+      <h3>লাইভ লোকেশন</h3>
+      <p>নিজের অবস্থান ও দিকনির্দেশনা</p>
+    </div>
+
+    <div class="feature" data-category="safety">
+      <div class="feature-icon f-red">🆘</div>
+      <h3>জরুরি SOS</h3>
+      <p>বিপদের সময় সহায়তার ব্যবস্থা</p>
+    </div>
+
+    <div class="feature" data-category="safety">
+      <div class="feature-icon f-gold">📞</div>
+      <h3>অটো কল ও SMS</h3>
+      <p>গন্তব্যে পৌঁছানোর বার্তা</p>
+    </div>
+
+    <div class="feature" data-category="travel">
+      <div class="feature-icon f-blue">⏰</div>
+      <h3>ভ্রমণ অ্যালার্ম</h3>
+      <p>সময়মতো সতর্কবার্তা</p>
+    </div>
+
+    <div class="feature" data-category="language">
+      <div class="feature-icon f-purple">🗣️</div>
+      <h3>আঞ্চলিক ভাষা</h3>
+      <p>আঞ্চলিক ভাষা থেকে প্রমিত বাংলা</p>
+    </div>
+
+    <div class="feature" data-category="language">
+      <div class="feature-icon f-blue">🎧</div>
+      <h3>অডিও অনুবাদ</h3>
+      <p>শুনে শুনে ভাষা শিখুন</p>
+    </div>
+
+    <div class="feature" data-category="travel" role="button" tabindex="0" onclick="openTourGuide()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTourGuide();}">
+      <div class="feature-icon f-green">🏞️</div>
+      <h3>ট্যুর গাইড</h3>
+      <p>দর্শনীয় স্থান ও ভ্রমণ তথ্য</p>
+    </div>
+
+    <div class="feature" data-category="safety">
+      <div class="feature-icon f-blue">🌦️</div>
+      <h3>আবহাওয়া</h3>
+      <p>আবহাওয়া ও সতর্কবার্তা</p>
+    </div>
+
+    <div class="feature" data-category="safety">
+      <div class="feature-icon f-gold">🏖️</div>
+      <h3>সমুদ্র ও পাহাড় নিরাপত্তা</h3>
+      <p>ভ্রমণ নিরাপত্তা সতর্কতা</p>
+    </div>
+
+    <div class="feature" data-category="safety">
+      <div class="feature-icon f-gold">🔋</div>
+      <h3>ব্যাটারি সতর্কতা</h3>
+      <p>চার্জ কমে গেলে সতর্কবার্তা</p>
+    </div>
+
+    <div class="feature" data-category="safety">
+      <div class="feature-icon f-green">🗺️</div>
+      <h3>লাইভ ট্র্যাকিং</h3>
+      <p>সম্মতিতে অবস্থান শেয়ার</p>
+    </div>
+
+    <div class="feature" data-category="service">
+      <div class="feature-icon f-red">🏥</div>
+      <h3>হাসপাতাল ও ফার্মেসি</h3>
+      <p>কাছের জরুরি সেবা খুঁজুন</p>
+    </div>
+
+    <div class="feature" data-category="travel">
+      <div class="feature-icon f-blue">🚍</div>
+      <h3>পরিবহন ও ভাড়া</h3>
+      <p>রুট ও যাতায়াত খরচ</p>
+    </div>
+
+    <div class="feature" data-category="travel">
+      <div class="feature-icon f-green">🚤</div>
+      <h3>নৌযান সময়সূচি</h3>
+      <p>লঞ্চ ও নৌযানের তথ্য</p>
+    </div>
+
+    <div class="feature" data-category="service">
+      <div class="feature-icon f-gold">🏨</div>
+      <h3>হোটেল ও খাবার</h3>
+      <p>থাকা ও খাবারের খরচ</p>
+    </div>
+
+    <div class="feature" data-category="travel">
+      <div class="feature-icon f-purple">👨‍👩‍👧‍👦</div>
+      <h3>গ্রুপ ট্রিপ</h3>
+      <p>বন্ধুদের সঙ্গে ভ্রমণ পরিকল্পনা</p>
+    </div>
+
+    <div class="feature" data-category="service">
+      <div class="feature-icon f-gold">⭐</div>
+      <h3>রিভিউ ও রেটিং</h3>
+      <p>ভ্রমণকারীদের অভিজ্ঞতা</p>
+    </div>
+
+    <div class="feature" data-category="service">
+      <div class="feature-icon f-green">🕌</div>
+      <h3>নামাজ ও মসজিদ</h3>
+      <p>নামাজের সময় ও কাছের মসজিদ</p>
+    </div>
+
+    <div class="feature" data-category="travel">
+      <div class="feature-icon f-blue">📴</div>
+      <h3>অফলাইন সুবিধা</h3>
+      <p>ইন্টারনেট ছাড়াই প্রয়োজনীয় তথ্য</p>
+    </div>
+
+    <div class="feature" data-category="language">
+      <div class="feature-icon f-purple">📚</div>
+      <h3>প্রতিদিনের নতুন শব্দ</h3>
+      <p>প্রতিদিন নতুন আঞ্চলিক শব্দ শিখুন</p>
+    </div>
+
+  </div>
+
+  <div class="empty" id="empty">
+    কোনো ফিচার পাওয়া যায়নি।
+  </div>
+
+  <div class="promo">
+    <div class="promo-label">DISCOVER BANGLADESH</div>
+    <h3>নতুন গন্তব্য। নতুন অভিজ্ঞতা।</h3>
+    <p>আপনার প্রতিটি যাত্রায় GeoFriend থাকুক পাশে।</p>
+  </div>
+
+  <div class="footer">
+    GEOFREND • TRAVEL • EXPLORE • STAY SAFE<br>
+    MADE WITH ♥ IN BANGLADESH<br>
+    © 2026 GeoFriend </div>
+  
+<div class="section-head">
+  <div class="section-title">🗺️ My Live Map</div>
+  <div class="section-note">GPS NAVIGATION</div>
+</div>
+
+<div class="location-card">
+  <div style="font-size:14px;font-weight:700">
+    📍 আপনার বর্তমান অবস্থান
+  </div>
+
+  <div id="geoMap"></div>
+
+  <div id="mapStatus" role="status" aria-live="polite">
+    ম্যাপ প্রস্তুত হচ্ছে… GPS ট্র্যাকিং শুরু করতে START GPS চাপুন।
+  </div>
+  <div id="trackingDetails" class="tg-small" aria-live="polite">লাইভ ট্র্যাকিং বন্ধ</div>
+
+  <div class="map-controls">
+    <button id="startGPS" onclick="startLiveGPS()">
+      ▶ START GPS
+    </button>
+
+    <button id="stopGPS" onclick="stopLiveGPS()">
+      ■ STOP GPS
+    </button>
+  </div>
+    </div>
+
+<section id="gfTourGuide" aria-label="বাংলাদেশের ট্যুর গাইড">
+ <div class="tg-head">
+  <div style="font-size:10px;color:#F1D79C;letter-spacing:1px">GEOFREND • DISCOVER BANGLADESH</div>
+  <h2>🧭 বাংলাদেশের ট্যুর গাইড</h2>
+  <p>গন্তব্য খুঁজুন, জায়গার পরিচিতি জানুন এবং ম্যাপে যাওয়ার পথ খুলুন।</p>
+  <button class="tg-btn" type="button" onclick="closeTourGuide()">✕ বন্ধ করুন</button>
+ </div>
+ <div class="tg-panel">
+  <label for="tgSearch">🔎 জায়গা বা জেলার নাম লিখুন</label>
+  <input id="tgSearch" type="search" placeholder="যেমন: কক্সবাজার, সিলেট, পাহাড়...">
+  <div class="tg-filters">
+   <div><label for="tgDivision">বিভাগ</label><select id="tgDivision"><option value="all">সব বিভাগ</option><option>চট্টগ্রাম</option><option>সিলেট</option><option>খুলনা</option><option>বরিশাল</option><option>রাজশাহী</option><option>রংপুর</option><option>ময়মনসিংহ</option><option>ঢাকা</option></select></div>
+   <div><label for="tgType">ভ্রমণের ধরন</label><select id="tgType"><option value="all">সব ধরনের</option><option>সমুদ্র</option><option>পাহাড়</option><option>প্রকৃতি</option><option>ঐতিহ্য</option><option>বন</option><option>হ্রদ</option></select></div>
+  </div>
+  <button class="tg-btn green" type="button" onclick="tgUseMyLocation()">📍 আমার অবস্থান ব্যবহার</button>
+  <button class="tg-btn" type="button" onclick="tgResetFilters()">ফিল্টার মুছুন</button>
+  <div class="tg-small" id="tgLocationStatus" aria-live="polite">রুট দেখার জন্য চাইলে GPS অনুমতি দিন।</div>
+ </div>
+ <div class="tg-panel"><strong id="tgCount">গন্তব্যসমূহ</strong><div class="tg-list" id="tgDestinationList"></div><div class="tg-empty" id="tgEmpty">কোনো গন্তব্য পাওয়া যায়নি। অন্য নাম দিয়ে খুঁজুন।</div></div>
+ <p class="tg-small">ভ্রমণের আগে স্থানীয় প্রশাসন, পর্যটন কর্তৃপক্ষ ও পরিবহন সংস্থার কাছ থেকে প্রবেশের অনুমতি, সময়সূচি, আবহাওয়া ও নিরাপত্তার সর্বশেষ তথ্য যাচাই করুন। এখানে লাইভ টিকিটের মূল্য বা খোলার সময় নিশ্চিত করে দেখানো হয় না।</p>
+</section>
+
+</main>
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="navMessage(this,'হোম')">
+    <span>⌂</span>হোম
+  </button>
+  <button class="nav-item" onclick="navMessage(this,'এক্সপ্লোর')">
+    <span>◎</span>এক্সপ্লোর
+  </button>
+  <button class="nav-item" onclick="navMessage(this,'সেফটি')">
+    <span>♡</span>সেফটি
+  </button>
+  <button class="nav-item" onclick="navMessage(this,'প্রোফাইল')">
+    <span>♙</span>প্রোফাইল
+  </button>
+</nav>
+
+</div>
+
+<script>
+let currentLat=null;
+let currentLon=null;
+let activeCategory='all';
+
+function getLocation(){
+  const value=document.getElementById('locationValue');
+  const status=document.getElementById('locationStatus');
+
+  if(!navigator.geolocation){
+    status.innerText='এই ব্রাউজারে GPS সুবিধা নেই';
+    return;
+  }
+
+  status.innerText='GPS অবস্থান নেওয়া হচ্ছে...';
+
+  navigator.geolocation.getCurrentPosition(
+    position=>{
+      currentLat=position.coords.latitude;
+      currentLon=position.coords.longitude;
+
+      value.innerText=currentLat.toFixed(4)+
+        ', '+currentLon.toFixed(4);
+
+      status.innerText='আপনার GPS অবস্থান পাওয়া গেছে';
+    },
+    ()=>{
+      status.innerText='লোকেশন পাওয়া যায়নি। অনুমতি পরীক্ষা করুন।';
+      value.innerText='--.--';
+    },
+    {enableHighAccuracy:true,timeout:15000}
+  );
+}
+
+function showSOS(){
+  alert('এটি এখনো ডেমো SOS। প্রকৃত জরুরি সহায়তার জন্য বাংলাদেশের জাতীয় জরুরি সেবা ৯৯৯-এ যোগাযোগ করুন।');
+}
+
+function showCall(){
+  alert('জরুরি কল ফিচারটি পরবর্তী ধাপে সংযুক্ত করা হবে।');
+}
+
+function shareLocation(){
+  if(currentLat===null){
+    alert('আগে Get Location চাপ দিয়ে অবস্থান নিন।');
+    return;
+  }
+
+  const link='https://www.google.com/maps?q='+
+    currentLat+','+currentLon;
+
+  if(navigator.share){
+    navigator.share({
+      title:'আমার GeoFriend অবস্থান',
+      text:'আমার বর্তমান অবস্থান',
+      url:link
+    }).catch(()=>{});
+  }else if(navigator.clipboard){
+    navigator.clipboard.writeText(link)
+      .then(()=>alert('লোকেশন লিংক কপি হয়েছে।'))
+      .catch(()=>alert(link));
+  }else{
+    alert(link);
+  }
+}
+
+function showSafety(){
+  alert('সমুদ্র, পাহাড়, আবহাওয়া ও জরুরি নিরাপত্তা তথ্য পরবর্তী ধাপে যুক্ত হবে।');
+}
+
+function filterCategory(category,button){
+  activeCategory=category;
+
+  document.querySelectorAll('.category button')
+    .forEach(b=>b.classList.remove('active'));
+
+  button.classList.add('active');
+  filterFeatures();
+}
+
+function filterFeatures(){
+  const query=document.getElementById('search')
+    .value.trim().toLowerCase();
+
+  let count=0;
+
+  document.querySelectorAll('.feature').forEach(card=>{
+    const category=card.dataset.category;
+    const text=card.innerText.toLowerCase();
+
+    const categoryMatch=
+      activeCategory==='all'||category===activeCategory;
+
+    const searchMatch=text.includes(query);
+    const show=categoryMatch&&searchMatch;
+
+    card.style.display=show?'':'none';
+
+    if(show)count++;
+  });
+
+  document.getElementById('empty').style.display=
+    count?'none':'block';
+}
+
+function navMessage(button,name){
+  document.querySelectorAll('.nav-item')
+    .forEach(item=>item.classList.remove('active'));
+
+  button.classList.add('active');
+
+  if(name!=='হোম'){
+    alert(name+' বিভাগটি পরবর্তী ধাপে চালু করা হবে।');
+  }
+}
+
+let geoMap = null;
+let geoMarker = null;
+let accuracyCircle = null;
+let gpsWatchId = null;
+let trackLine = null;
+let trackPoints = [];
+
+function setMapStatus(message) {
+  const el = document.getElementById('mapStatus');
+  if (el) el.textContent = message;
+}
+
+function initializeMap() {
+  if (geoMap) {
+    setTimeout(() => geoMap.invalidateSize(), 100);
+    return true;
+  }
+  if (typeof L === 'undefined') {
+    setMapStatus('ম্যাপ লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।');
+    return false;
+  }
+  const mapElement = document.getElementById('geoMap');
+  if (!mapElement) {
+    setMapStatus('ম্যাপের জায়গাটি পাওয়া যায়নি।');
+    return false;
+  }
+
+  geoMap = L.map(mapElement, { zoomControl: true, preferCanvas: true })
+    .setView([23.8103, 90.4125], 7);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(geoMap);
+
+  trackLine = L.polyline([], {
+    color: '#D9AE58', weight: 4, opacity: 0.9
+  }).addTo(geoMap);
+
+  geoMap.whenReady(() => setTimeout(() => geoMap.invalidateSize(), 150));
+  setMapStatus('ম্যাপ প্রস্তুত। নিজের লাইভ অবস্থান দেখতে START GPS চাপুন।');
+  return true;
+}
+
+function startLiveGPS() {
+  if (!window.isSecureContext) {
+    setMapStatus('GPS ব্যবহারের জন্য HTTPS নিরাপদ ওয়েবসাইটে খুলুন।');
+    return;
+  }
+  if (!navigator.geolocation) {
+    setMapStatus('এই ব্রাউজারে GPS/Geolocation সুবিধা নেই।');
+    return;
+  }
+  if (!initializeMap()) return;
+  if (gpsWatchId !== null) {
+    setMapStatus('লাইভ GPS ট্র্যাকিং ইতিমধ্যে চালু আছে।');
+    return;
+  }
+
+  trackPoints = [];
+  if (trackLine) trackLine.setLatLngs([]);
+  setMapStatus('GPS সিগন্যালের অপেক্ষায়… ফোনের Location চালু রাখুন।');
+
+  gpsWatchId = navigator.geolocation.watchPosition(
+    position => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const point = [lat, lon];
+      const accuracy = Math.round(position.coords.accuracy || 0);
+      currentLat = lat;
+      currentLon = lon;
+
+      if (!geoMarker) {
+        geoMarker = L.marker(point).addTo(geoMap)
+          .bindPopup('📍 আপনার বর্তমান অবস্থান');
+      } else {
+        geoMarker.setLatLng(point);
+      }
+      if (!accuracyCircle) {
+        accuracyCircle = L.circle(point, {
+          radius: accuracy || 10,
+          color: '#0D9B6B',
+          fillColor: '#0D9B6B',
+          fillOpacity: 0.12,
+          weight: 1
+        }).addTo(geoMap);
+      } else {
+        accuracyCircle.setLatLng(point);
+        accuracyCircle.setRadius(accuracy || 10);
+      }
+
+      const last = trackPoints[trackPoints.length - 1];
+      if (!last || L.latLng(last).distanceTo(point) >= 3) {
+        trackPoints.push(point);
+        if (trackPoints.length > 1000) trackPoints.shift();
+        trackLine.setLatLngs(trackPoints);
+      }
+
+      geoMap.setView(point, Math.max(geoMap.getZoom(), 16));
+      const value = document.getElementById('locationValue');
+      const status = document.getElementById('locationStatus');
+      if (value) value.textContent = lat.toFixed(5) + ', ' + lon.toFixed(5);
+      if (status) status.textContent = 'লাইভ GPS অবস্থান পাওয়া গেছে';
+      const details = document.getElementById('trackingDetails');
+      if (details) {
+        const time = new Date(position.timestamp).toLocaleTimeString('bn-BD');
+        details.textContent = 'নির্ভুলতার আনুমানিক সীমা: ' + accuracy + ' মিটার • সর্বশেষ আপডেট: ' + time + ' • ট্র্যাক পয়েন্ট: ' + trackPoints.length;
+      }
+      setMapStatus('লাইভ ট্র্যাকিং চালু — আপনার অবস্থান স্বয়ংক্রিয়ভাবে আপডেট হচ্ছে।');
+    },
+    error => {
+      const messages = {
+        1: 'লোকেশন অনুমতি দেওয়া হয়নি। ব্রাউজার Settings থেকে Location অনুমতি দিন।',
+        2: 'বর্তমান অবস্থান পাওয়া যাচ্ছে না। ফোনের Location/GPS চালু করে খোলা জায়গায় চেষ্টা করুন।',
+        3: 'GPS অনুরোধের সময় শেষ হয়েছে। আবার START GPS চাপুন।'
+      };
+      setMapStatus(messages[error.code] || 'GPS পাওয়া যায়নি। আবার চেষ্টা করুন।');
+      if (error.code === 1) stopLiveGPS(false);
+    },
+    { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 }
+  );
+}
+
+function stopLiveGPS(showMessage = true) {
+  if (gpsWatchId !== null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+  if (showMessage) {
+    setMapStatus('লাইভ GPS ট্র্যাকিং বন্ধ করা হয়েছে।');
+    const status = document.getElementById('locationStatus');
+    if (status) status.textContent = 'GPS আপডেট বন্ধ';
+    const details = document.getElementById('trackingDetails');
+    if (details) details.textContent = 'লাইভ ট্র্যাকিং বন্ধ';
+  }
+}
+
+// Leaflet is loaded immediately before the Tour Guide script. Initialize after page load.
+window.addEventListener('load', () => {
+  initializeMap();
+});
+
+</script>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+(function(){
+ const places=[
+ {n:"কক্সবাজার সমুদ্রসৈকত",d:"কক্সবাজার",v:"চট্টগ্রাম",t:"সমুদ্র",x:"দীর্ঘ বালুকাময় সমুদ্রসৈকত ও সূর্যাস্তের জন্য জনপ্রিয়।",s:"সমুদ্রে নামার আগে লাইফগার্ড ও লাল পতাকার নির্দেশ মানুন।"},
+ {n:"হিমছড়ি",d:"কক্সবাজার",v:"চট্টগ্রাম",t:"পাহাড়",x:"পাহাড়, সবুজ প্রকৃতি ও সমুদ্রের দৃশ্যের জন্য পরিচিত।",s:"সিঁড়ি ও পাহাড়ি পথে সাবধানে চলুন।"},
+ {n:"ইনানী সমুদ্রসৈকত",d:"কক্সবাজার",v:"চট্টগ্রাম",t:"সমুদ্র",x:"পাথুরে প্রবালখণ্ড ও উপকূলীয় দৃশ্যের জন্য পরিচিত।",s:"পাথরে হাঁটার সময় জুতা ব্যবহার করুন; জোয়ার খেয়াল রাখুন।"},
+ {n:"সেন্ট মার্টিন দ্বীপ",d:"কক্সবাজার",v:"চট্টগ্রাম",t:"সমুদ্র",x:"প্রবালসমৃদ্ধ দ্বীপ ও সামুদ্রিক পরিবেশের জন্য পরিচিত।",s:"যাতায়াত ও পর্যটক প্রবেশ সরকারি বিধিনিষেধের ওপর নির্ভরশীল; আগে যাচাই করুন।"},
+ {n:"সাজেক ভ্যালি",d:"রাঙ্গামাটি",v:"চট্টগ্রাম",t:"পাহাড়",x:"পাহাড়ি উপত্যকা, মেঘ ও প্রাকৃতিক দৃশ্যের জন্য পরিচিত।",s:"যাত্রার আগে রাস্তা ও স্থানীয় প্রশাসনের নিরাপত্তা নির্দেশনা জেনে নিন।"},
+ {n:"কাপ্তাই হ্রদ",d:"রাঙ্গামাটি",v:"চট্টগ্রাম",t:"হ্রদ",x:"পাহাড়ঘেরা হ্রদ; নৌভ্রমণ ও প্রকৃতির দৃশ্যের জন্য পরিচিত।",s:"অনুমোদিত নৌযান ব্যবহার করুন এবং লাইফজ্যাকেট পরুন।"},
+ {n:"জাফলং",d:"সিলেট",v:"সিলেট",t:"প্রকৃতি",x:"পাহাড়, নদী ও পাথরঘেরা প্রাকৃতিক দৃশ্যের জন্য পরিচিত।",s:"নদীর স্রোত, পাথর ও সীমান্ত এলাকার বিধিনিষেধ মানুন।"},
+ {n:"রাতারগুল জলাবন",d:"সিলেট",v:"সিলেট",t:"বন",x:"মিঠাপানির জলাবন; বর্ষায় নৌকায় বনের পরিবেশ দেখা যায়।",s:"বন বিভাগের নিয়ম মেনে অনুমোদিত নৌকা ব্যবহার করুন।"},
+ {n:"শ্রীমঙ্গল ও লাউয়াছড়া",d:"মৌলভীবাজার",v:"সিলেট",t:"বন",x:"চা-বাগান, বন ও জীববৈচিত্র্যের জন্য পরিচিত।",s:"বনের নির্ধারিত পথ ব্যবহার করুন; বন্যপ্রাণীকে বিরক্ত করবেন না।"},
+ {n:"সুন্দরবন",d:"খুলনা/বাগেরহাট/সাতক্ষীরা",v:"খুলনা",t:"বন",x:"বৃহৎ ম্যানগ্রোভ বনাঞ্চল; বন্যপ্রাণী ও নদীখালের জন্য বিখ্যাত।",s:"বন বিভাগ অনুমোদিত ট্যুর, নৌযান ও গাইড ছাড়া প্রবেশ করবেন না।"},
+ {n:"কুয়াকাটা সমুদ্রসৈকত",d:"পটুয়াখালী",v:"বরিশাল",t:"সমুদ্র",x:"সূর্যোদয় ও সূর্যাস্ত দেখার জন্য পরিচিত উপকূলীয় গন্তব্য।",s:"সমুদ্রের আবহাওয়া ও জোয়ার-ভাটা খেয়াল রাখুন।"},
+ {n:"মহাস্থানগড়",d:"বগুড়া",v:"রাজশাহী",t:"ঐতিহ্য",x:"প্রাচীন প্রত্নতাত্ত্বিক নিদর্শন ও ঐতিহাসিক স্থাপনার জন্য পরিচিত।",s:"সংরক্ষিত প্রত্নস্থানে নির্দেশনা মেনে চলুন।"},
+ {n:"পাহাড়পুর বৌদ্ধবিহার",d:"নওগাঁ",v:"রাজশাহী",t:"ঐতিহ্য",x:"প্রাচীন বৌদ্ধবিহারের প্রত্নতাত্ত্বিক ধ্বংসাবশেষ।",s:"প্রত্নতাত্ত্বিক স্থাপনা ও জাদুঘরের নিয়ম মেনে চলুন।"},
+ {n:"তাজহাট জমিদারবাড়ি",d:"রংপুর",v:"রংপুর",t:"ঐতিহ্য",x:"ঐতিহাসিক প্রাসাদ ও স্থাপত্যের জন্য পরিচিত।",s:"প্রবেশের সময় ও জাদুঘরের নিয়ম আগে যাচাই করুন।"},
+ {n:"বিরিশিরি ও বিজয়পুর",d:"নেত্রকোনা",v:"ময়মনসিংহ",t:"প্রকৃতি",x:"নদী, পাহাড়ি টিলা ও প্রাকৃতিক ভূদৃশ্যের জন্য পরিচিত।",s:"দুর্গম পথে স্থানীয় পরামর্শ নিন এবং স্থানীয় সংস্কৃতির প্রতি সম্মান দেখান."}
+ ];
+ let coords=null; const $=id=>document.getElementById(id); const norm=s=>(s||"").toLocaleLowerCase("bn");
+ window.openTourGuide=function(){const e=$("gfTourGuide");if(!e){alert("ট্যুর গাইড অংশ পাওয়া যায়নি।");return;}e.style.display="block";e.scrollIntoView({behavior:"smooth",block:"start"});render();};
+ window.closeTourGuide=function(){$("gfTourGuide").style.display="none";};
+ window.tgUseMyLocation=function(){const status=$("tgLocationStatus");if(!navigator.geolocation){status.textContent="এই ব্রাউজারে GPS সুবিধা নেই।";return;}status.textContent="অবস্থান নেওয়া হচ্ছে...";navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lon:p.coords.longitude};status.textContent="অবস্থান পাওয়া গেছে। এখন যাওয়ার পথ চাপুন।";},e=>{status.textContent=e.code===1?"লোকেশন অনুমতি দেওয়া হয়নি। ব্রাউজারের অনুমতি চালু করুন।":"অবস্থান পাওয়া যায়নি। GPS ও ইন্টারনেট পরীক্ষা করুন।";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});};
+ window.tgResetFilters=function(){$("tgSearch").value="";$("tgDivision").value="all";$("tgType").value="all";render();};
+ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ function render(){const q=norm($("tgSearch").value.trim()),v=$("tgDivision").value,t=$("tgType").value;const found=places.filter(p=>(!q||norm([p.n,p.d,p.v,p.t,p.x].join(" ")).includes(q))&&(v==="all"||p.v===v)&&(t==="all"||p.t===t));$("tgCount").textContent=found.length+"টি গন্তব্য পাওয়া গেছে";$("tgEmpty").style.display=found.length?"none":"block";$("tgDestinationList").innerHTML=found.map(p=>{const dest=encodeURIComponent(p.n+" Bangladesh"),map="https://www.google.com/maps/search/?api=1&query="+dest,route=coords?"https://www.google.com/maps/dir/?api=1&origin="+coords.lat+","+coords.lon+"&destination="+dest:"https://www.google.com/maps/dir/?api=1&destination="+dest;return `<article class="tg-place"><h3>${esc(p.n)}</h3><div class="tg-meta">📍 ${esc(p.d)} • ${esc(p.v)} বিভাগ • ${esc(p.t)}</div><p>${esc(p.x)}</p><div class="tg-tip">🛡️ ভ্রমণ পরামর্শ: ${esc(p.s)}</div><a class="tg-btn green" href="${map}" target="_blank" rel="noopener">ম্যাপে দেখুন ↗</a><a class="tg-btn" href="${route}" target="_blank" rel="noopener">যাওয়ার পথ ↗</a></article>`;}).join("");}
+ ["tgSearch","tgDivision","tgType"].forEach(id=>$(id).addEventListener(id==="tgSearch"?"input":"change",render));render();
+})();
+</script>
+
+</body>
+</html>
